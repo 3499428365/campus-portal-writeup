@@ -1,0 +1,75 @@
+name: lint
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  js:
+    name: Check JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: node --check
+        run: |
+          shopt -s globstar nullglob
+          fail=0
+          for f in **/*.js; do
+            echo "checking $f"
+            node --check "$f" || fail=1
+          done
+          exit $fail
+
+  ps1:
+    name: Parse PowerShell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AST parse every .ps1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = Get-ChildItem -Recurse -Filter *.ps1
+          if (-not $files) { Write-Host 'no .ps1 found'; exit 0 }
+          $bad = 0
+          foreach ($f in $files) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              Write-Host "FAIL $($f.FullName)"
+              $errors | ForEach-Object { Write-Host "  $($_.Extent.StartLineNumber): $($_.Message)" }
+              $bad++
+            } else {
+              Write-Host "OK   $($f.FullName)"
+            }
+          }
+          if ($bad -gt 0) { exit 1 }
+
+  docs:
+    name: Link sanity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Markdown links to local files must exist
+        shell: pwsh
+        run: |
+          $bad = 0
+          $root = (Get-Location).Path
+          foreach ($md in Get-ChildItem -Recurse -Filter *.md) {
+            $dir = Split-Path $md.FullName -Parent
+            $text = Get-Content -Raw $md.FullName
+            foreach ($m in [regex]::Matches($text, '\]\(([^)#]+\.md)\)')) {
+              $rel = $m.Groups[1].Value
+              if ($rel -match '^https?://') { continue }
+              $target = Join-Path $dir $rel
+              if (-not (Test-Path $target)) {
+                Write-Host "BROKEN $($md.Name) -> $rel"
+                $bad++
+              }
+            }
+          }
+          if ($bad -gt 0) { exit 1 } else { Write-Host 'all local links ok' }
