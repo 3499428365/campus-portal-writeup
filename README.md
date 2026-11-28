@@ -17,11 +17,11 @@
 | 你要什么 | 看这里 |
 |---|---|
 | 双击就能上网 | [oneclick/](oneclick/) → `connect.bat`（Windows） |
-| 我是路人 / 我要发给朋友试他学校 | [GET-STARTED.md](GET-STARTED.md) → [oneclick/START-HERE.bat](oneclick/START-HERE.bat)（单文件，探测+出报告） |
+| 我是路人 / 我要发给朋友试他学校 | [GET-STARTED.md](GET-STARTED.md) → [oneclick/START-HERE.bat](oneclick/START-HERE.bat)（单文件：在线判断 + 厂商识别 + 缺陷自查 + 网速基线，一份报告全出） |
 | 没有 PowerShell 或执行策略被锁 | [oneclick/portal-bypass.js](oneclick/portal-bypass.js) → `node oneclick/portal-bypass.js` |
-| 我现在到底在线没 | [tools/auth-status.js](tools/auth-status.js) → `node tools/auth-status.js` |
-| 判断自己学校的 portal 是哪一套 / 有哪些缺陷 | [tools/portal-doctor.js](tools/portal-doctor.js)（Node）· [tools/portal-doctor.ps1](tools/portal-doctor.ps1)（Windows） |
-| 认证前后对比网速 / 抓基线 | [tools/net-bench.js](tools/net-bench.js) · [docs/08-bench.md](docs/08-bench.md) |
+| 我现在到底在线没 | 用 START-HERE.bat（报告第三节）· 或 [tools/auth-status.js](tools/auth-status.js) → `node tools/auth-status.js` |
+| 判断自己学校的 portal 是哪一套 / 有哪些缺陷 | 用 START-HERE.bat（报告第四、六节）· 或 [tools/portal-doctor.js](tools/portal-doctor.js)（Node）· [tools/portal-doctor.ps1](tools/portal-doctor.ps1)（Windows） |
+| 认证前后对比网速 / 抓基线 | 用 START-HERE.bat（报告第七节）· 详细版 [tools/net-bench.js](tools/net-bench.js) · [docs/08-bench.md](docs/08-bench.md) |
 | 卡住了不知道哪一步错 | [docs/09-troubleshoot.md](docs/09-troubleshoot.md) |
 | 搞懂原理 | [docs/03-breakthrough.md](docs/03-breakthrough.md) |
 | 看别人踩过的坑 | [docs/02-dead-ends.md](docs/02-dead-ends.md) |

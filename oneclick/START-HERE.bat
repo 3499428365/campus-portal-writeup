@@ -202,7 +202,7 @@ $targets = @(
   @("微软 connecttest", "http://www.msftconnecttest.com/connecttest.txt"),
   @("百度首页", "http://www.baidu.com/")
 )
-Say "[1/4] 连通性测试"
+Say "[1/5] 连通性测试"
 $conn = New-Object System.Collections.ArrayList
 foreach ($t in $targets) {
   $r = Get-Web $t[1]
@@ -213,7 +213,7 @@ foreach ($t in $targets) {
 }
 $clean = @($conn | Where-Object { ($_.status -eq 204) -or (($_.status -eq 200) -and ($_.name -match "generate_204|connecttest|hotspot") -and ($_.title -notmatch "登录|认证")) })
 Say ""
-Say "[2/4] 定位认证入口"
+Say "[2/5] 定位认证入口"
 $portalUrl = $Portal
 if (-not $portalUrl) {
   foreach ($c in $conn) { if ($c.location -and ($c.location -match "^https?://")) { $portalUrl = $c.location; break } }
@@ -257,7 +257,7 @@ if ($portalUrl) {
   else { Say "  未捕获到 302 跳转（可能被纯黑洞拦截，或认证方式不是 HTTP 重定向）" }
 }
 Say ""
-Say "[3/4] 试探常见入口（只发 GET，不提交任何表单）"
+Say "[3/5] 试探常见入口（只发 GET，不提交任何表单）"
 $safe = New-Object System.Collections.ArrayList
 if ($portalUrl) {
   $mm = [regex]::Match($portalUrl, "^(https?://[^/]+)")
@@ -289,10 +289,61 @@ if (($forms.Count -eq 0) -and $cands.Count) {
   }
 }
 Say ""
-Say "[4/4] 生成报告"
+Say ""
+Say "[4/5] 缺陷自查与网速基线"
+$issues = New-Object System.Collections.ArrayList
+function AddIssue($sev, $id, $txt) { [void]$script:issues.Add([ordered]@{ sev = $sev; id = $id; txt = $txt }) }
+$allBody = ""
+if ($page) { $allBody = $page.body }
+if ($cands) { foreach ($c in $cands) { if ($c.r.bytes -lt 300000) { $allBody = $allBody + " " + $c.r.body } } }
+$hasPwd = ($allBody -match '(?i)type\s*=\s*.{0,3}password')
+$isHttps = ($portalUrl -match "^https:")
+if ($portalUrl -and (-not $isHttps)) { AddIssue "P1" "AUTH-03" "认证页走明文 HTTP，同网段可嗅探登录凭据" }
+if ($page -and ($page.bytes -gt 200)) {
+  if ($hasPwd -and (-not ($allBody -match "(?i)captcha|verifycode|验证码|checkcode|vcode"))) { AddIssue "P1" "AUTH-01" "登录表单有密码框但未见验证码，可被自动化撞库/枚举账号" }
+  if ($hasPwd -and ($allBody -match "(?i)isbindmac|bindmac|recordmac")) { AddIssue "P2" "AUTH-02" "存在绑定 MAC / 无感认证字段，一次认证可能长期免认" }
+  if ($page.body -match "(?i)authorizedAccountId|radius_share") { AddIssue "P0" "VIS-02" "访客登记授权人字段前端硬编码，提交即可能直接建号" }
+  if ($page.body -match "(?i)审核通过|待审核") { AddIssue "P1" "VIS-03" "页面承诺人工审核，是否真审核需实测" }
+  if ($page.body -match "(?i)uploadpic|upload\.do") { AddIssue "P2" "UPL-01" "存在文件上传接口，需检查鉴权与类型校验" }
+}
+foreach ($s in $safe) {
+  if (($s.path -match "visitor-input") -and ($s.status -eq 200) -and ($s.bytes -gt 1000)) { AddIssue "P0" "VIS-01" ("访客登记页未认证即可访问（HTTP 200, " + $s.bytes + "B）") }
+}
+if ($page -and ($page.server -match "\d+\.\d+")) { AddIssue "P2" "INFO-01" ("Server 头泄露版本: " + $page.server) }
+if ($isHttps) {
+  $oldCb = [Net.ServicePointManager]::ServerCertificateValidationCallback
+  try {
+    [Net.ServicePointManager]::ServerCertificateValidationCallback = $null
+    $rq0 = [Net.HttpWebRequest]::Create($portalUrl); $rq0.Method = "GET"; $rq0.Timeout = $Timeout
+    try { $rs0 = $rq0.GetResponse(); $rs0.Close() } catch { AddIssue "P2" "TLS-01" "HTTPS 证书未通过系统校验（自签或默认证书）" }
+  } catch {} finally { [Net.ServicePointManager]::ServerCertificateValidationCallback = $oldCb }
+}
+$p0 = @($issues | Where-Object { $_.sev -eq "P0" }).Count
+Say ("  自查: " + $issues.Count + " 条，其中 P0 " + $p0 + " 条")
+foreach ($it in $issues) { Say ("   [" + $it.sev + "] " + $it.id + " " + $it.txt) }
+Say ""
+Say "  测速（超过 12 秒或 5MB 即停）"
+$bench = [ordered]@{ dns = $null; httpMs = $null; bytes = 0; ms = 0; mbps = $null; err = "" }
+$swb = [Diagnostics.Stopwatch]::StartNew()
+try { $null = Resolve-DnsName www.baidu.com -Type A -ErrorAction Stop; $bench.dns = $swb.ElapsedMilliseconds } catch { $bench.err = $bench.err + "DNS解析失败 " }
+$hb = Get-Web "http://www.baidu.com/"
+if ($hb.error) { $bench.err = $bench.err + "HTTP不通 " } else { $bench.httpMs = $hb.ms }
+try {
+  $bu = "http://mirrors.aliyun.com/ubuntu/ls-lR.gz"
+  $rq1 = [Net.HttpWebRequest]::Create($bu); $rq1.Timeout = $Timeout; $rq1.ReadWriteTimeout = 8000; $rq1.UserAgent = "school-probe/1.0"
+  $sw1 = [Diagnostics.Stopwatch]::StartNew()
+  $rs1 = $rq1.GetResponse(); $st1 = $rs1.GetResponseStream(); $buf1 = New-Object byte[] 65536; $tot1 = 0
+  while (($tot1 -lt 5000000) -and ($sw1.ElapsedMilliseconds -lt 12000)) { $n1 = $st1.Read($buf1, 0, $buf1.Length); if ($n1 -le 0) { break }; $tot1 = $tot1 + $n1 }
+  $rs1.Close(); $bench.bytes = $tot1; $bench.ms = $sw1.ElapsedMilliseconds
+  if ($bench.ms -gt 0) { $bench.mbps = [math]::Round(($tot1 * 8 / 1000000) / ($bench.ms / 1000), 2) }
+} catch { $bench.err = $bench.err + "下载测速失败 " }
+if ($null -ne $bench.mbps) { Say ("  下载: " + $bench.mbps + " Mbps（" + [math]::Round($bench.bytes / 1048576, 2) + " MB / " + $bench.ms + " ms）") } else { Say "  下载: 不可测" }
+Say ("  DNS: " + $(if ($null -ne $bench.dns) { [string]$bench.dns + "ms" } else { "失败" }) + "   HTTP首包: " + $(if ($null -ne $bench.httpMs) { [string]$bench.httpMs + "ms" } else { "失败" }))
+
+Say "[5/5] 生成报告"
 $verdict = ""
 if ((-not $portalUrl) -and $clean.Count) { $verdict = "当前可以直接上网（204 正常），没有检测到认证拦截" }
-elseif ($portalUrl -and $vendor.Count) { $verdict = "被认证页拦截，识别为 " + $vendor[0].name }
+elseif ($portalUrl -and $vendor.Count) { $vn = ($vendor | Where-Object { $_.name } | Select-Object -First 1).name; $verdict = "被认证页拦截，识别为 " + $(if ($vn) { $vn } else { "未知厂商" }) }
 elseif ($portalUrl) { $verdict = "被认证页拦截，但厂商特征不明确" }
 else { $verdict = "所有外网请求没有正常响应，可能被完全黑洞拦截或 DNS 未下发" }
 Say ("  结论: " + $verdict)
@@ -346,7 +397,18 @@ W ""
 W "五、常见入口试探"
 if ($safe.Count) { foreach ($s in $safe) { if ($s.error) { W ("  " + $s.path + "  错误: " + $s.error) } else { W ("  " + $s.path + "  HTTP " + $s.status + "  " + $s.bytes + "B") } } } else { W "  （未执行）" }
 W ""
-W "六、异常记录"
+W ""
+W "六、缺陷自查"
+if ($issues.Count) { foreach ($it in $issues) { W ("  [" + $it.sev + "] " + $it.id + "  " + $it.txt) } } else { W "  未发现明显缺陷（或页面信息不足以判断）" }
+W ""
+W "七、网速基线"
+W ("  DNS 解析: " + $(if ($null -ne $bench.dns) { [string]$bench.dns + "ms" } else { "失败/超时" }))
+W ("  HTTP 首包: " + $(if ($null -ne $bench.httpMs) { [string]$bench.httpMs + "ms" } else { "失败/超时" }))
+if ($null -ne $bench.mbps) { W ("  下载速度: " + $bench.mbps + " Mbps（采样 " + [math]::Round($bench.bytes / 1048576, 2) + " MB / " + $bench.ms + " ms）") } else { W "  下载速度: 不可测（认证前通常全被拦截）" }
+if ($bench.err) { W ("  异常: " + $bench.err) }
+W ""
+
+W "八、异常记录"
 if ($script:Errors.Count -eq 0) { W "  无" } else { foreach ($e in $script:Errors) { W ("  - " + $e) } }
 W ""
 W "============================================================"

@@ -39,4 +39,7 @@
 START-HERE.bat -Portal http://172.18.1.2:8888/ -Timeout 5000
 ```
 
-输出：同目录下 `probe-YYYYMMDD-HHMMSS.txt`（UTF-8，已脱敏）+ 同名 `.json`。
+它一次跑完五步：本机环境 → 连通性与在线判断 → 认证入口与页面 → 常见入口试探 → 缺陷自查（P0/P1/P2）+ 网速基线。
+
+输出：同目录下 `probe-YYYYMMDD-HHMMSS.txt`（UTF-8，已脱敏）。
+报告八节：结论 / 本机环境 / 连通性 / 认证入口 / 入口试探 / 缺陷自查 / 网速基线 / 异常记录。
