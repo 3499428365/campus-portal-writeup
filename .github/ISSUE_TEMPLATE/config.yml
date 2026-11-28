@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / 敏感信息
+    url: https://github.com/3499428365/campus-portal-writeup/blob/main/SECURITY.md
+    about: 不要带着真实校名、IP、MAC、账号来开公开 issue，先看这里。
