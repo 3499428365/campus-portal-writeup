@@ -12,9 +12,12 @@
 
 | 你要什么 | 看这里 |
 |---|---|
-| 双击就能上网 | [oneclick/](oneclick/) → 双击 `connect.bat` |
-| 判断自己学校的 portal 是哪一套 | [tools/portal-doctor.ps1](tools/portal-doctor.ps1) |
+| 双击就能上网 | [oneclick/](oneclick/) → `connect.bat`（Windows） |
+| 没有 PowerShell 或执行策略被锁 | [oneclick/portal-bypass.js](oneclick/portal-bypass.js) → `node oneclick/portal-bypass.js` |
+| 我现在到底在线没 | [tools/auth-status.js](tools/auth-status.js) → `node tools/auth-status.js` |
+| 判断自己学校的 portal 是哪一套 / 有哪些缺陷 | [tools/portal-doctor.js](tools/portal-doctor.js)（Node）· [tools/portal-doctor.ps1](tools/portal-doctor.ps1)（Windows） |
 | 认证前后对比网速 / 抓基线 | [tools/net-bench.js](tools/net-bench.js) · [docs/08-bench.md](docs/08-bench.md) |
+| 卡住了不知道哪一步错 | [docs/09-troubleshoot.md](docs/09-troubleshoot.md) |
 | 搞懂原理 | [docs/03-breakthrough.md](docs/03-breakthrough.md) |
 | 看别人踩过的坑 | [docs/02-dead-ends.md](docs/02-dead-ends.md) |
 
@@ -39,17 +42,24 @@
 | [06-修复建议](docs/06-fixes.md) | 如果你是运维，怎么把这条路堵上 |
 | [07-一键脚本](docs/07-oneclick.md) | 脚本怎么写成通用的、踩了哪些坑 |
 | [08-网络体检](docs/08-bench.md) | 认证前是什么样、认证后是什么样，用数字说话 |
+| [09-排错树](docs/09-troubleshoot.md) | 卡住时的八步排查，每步都有可单独验证的命令 |
 
 ## 工具
 
 | 文件 | 作用 |
 |---|---|
-| `oneclick/portal-bypass.ps1` | 一键认证（v2：支持复用账号、日志、重试、HTTPS portal） |
-| `oneclick/connect.bat` | 双击入口 |
-| `tools/net-bench.js` | 零依赖测速：portal 拦截 / DNS / TCP RTT / 下载 / IPv6，支持前后对比 |
-| `tools/portal-doctor.ps1` | 运维自检：8 条可验证缺陷，按 P0/P1 输出 |
+| `oneclick/portal-bypass.js` | **一键认证（Node 跨平台，推荐）**：自动探测、自动登记、复用账号、日志、重试、HTTPS |
+| `oneclick/portal-bypass.ps1` | 一键认证（Windows 版，v2：`-Mobile/-Password/-Force/-LogFile/-NoSave`） |
+| `oneclick/connect.bat` | Windows 双击入口 |
+| `tools/auth-status.js` | 查在线状态：本机地址、是否放行、上次用的账号 |
+| `tools/portal-doctor.js` | **运维自检（Node）**：9 类缺陷，按 P0/P1/P2 输出，退出码 = P0 数量 |
+| `tools/portal-doctor.ps1` | 同上的 Windows 版 |
+| `tools/net-bench.js` | 零依赖测速：portal 拦截 / DNS / TCP RTT / 下载（多源）/ IPv6，支持前后对比 |
+| `tools/redact.js` | 贴日志前脱敏：IP / MAC / 手机号 / 身份证 / 邮箱 / 账号密码 |
 | `poc/auth-check.js` | 最小化验证：认证后是不是真的通了 |
 | `poc/visitor-register.js` | 最小化验证：访客登记接口是否真的免审核 |
+
+所有脚本**零依赖**：Node 16+ 只用标准库，PowerShell 5.1 用 Windows 自带。
 
 ## 最值钱的一章
 
