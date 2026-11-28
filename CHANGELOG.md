@@ -2,6 +2,30 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.4.0] - 2026-11-28
+
+### 新增
+- `tools/portal-doctor.js`：Node 版运维自检，9 类缺陷（HDR/AUTH/VIS/UPL/TLS/ENV），按 P0/P1/P2 排序，`--json` 可机器读，退出码 = P0 数量。默认只读，`--aggressive` 才发写入请求。
+- `oneclick/portal-bypass.js`：Node 跨平台一键认证，绕开 PowerShell 执行策略；支持 `--dry-run` / `--mobile` / `--password` / `--force` / `--log` / `--save` / `--no-save` / `--local` / `--portal`。
+- `tools/auth-status.js`：查在线状态（204 判定 + getAuthResult.do 尝试 + 上次账号），`--json`。
+- `tools/redact.js`：日志脱敏，替换 IPv4/IPv6/MAC/手机号/身份证/邮箱/账号密码/长 hex，`--keep-ip` 可保留指定地址。
+- `docs/09-troubleshoot.md`：八步排错树，每步都给可单独验证的命令。
+- `oneclick/portal-cache.txt`：记录上次的认证地址，供 auth-status 复用（已加 .gitignore）。
+
+### 变更
+- `SECURITY.md` 补厚：范围定义、处理时效、私密报告路径、给运维的一句话。
+- `oneclick/portal-bypass.ps1`：身份证地址码改为 10 省随机（此前写死一个区，日志里会聚簇）；新增 `-NoSave`。
+- `tools/net-bench.js`：下载源改为阿里云/清华/中科大三源自动回退，支持 `--source`；新增 `--portal <ip:port>` 测内网 RTT，不再写死校内地址。
+
+### 修复
+- `portal-doctor.js`：已联网时误报 ENV-01 的问题。
+- `auth-status.js`：`getAuthResult.do` 只支持 POST，GET 会 405 —— 改为 GET 失败后自动 POST，并去掉 HTML 里的样式噪音。
+
+### 实测
+- `portal-doctor.js` 在本机校园 WiFi 实跑：P0 3 / P1 3 / P2 1，退出码 3。
+- `portal-bypass.js` 用已有账号实跑：认证成功 + 204，退出码 0。
+- `net-bench.js` 实跑：DNS 19.1 ms、TCP 24.0 ms、下载 7.92 Mbps（3 秒窗口）、IPv6 FAIL。
+
 ## [0.3.0] - 2026-11-28
 
 ### 新增
