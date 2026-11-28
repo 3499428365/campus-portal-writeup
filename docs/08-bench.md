@@ -15,7 +15,10 @@
     node tools/net-bench.js --save before.json   # 存基线
     node tools/net-bench.js --compare before.json # 认证后再跑一次并对比
 
-零依赖，Node 16+，Windows / macOS / Linux 都能跑。
+    node tools/net-bench.js --source tuna      # 换下载源：aliyun / tuna / ustc
+    node tools/net-bench.js --portal 10.0.0.2:8080  # 顺便测校内认证服务器的 RTT
+
+零依赖，Node 16+，Windows / macOS / Linux 都能跑。下载源默认三源自动回退（阿里云 → 清华 → 中科大），某个镜像挂了不影响结论。
 
 ## 它测什么
 
