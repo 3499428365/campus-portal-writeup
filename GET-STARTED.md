@@ -49,6 +49,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\START-HERE.bat
 
 那说明脚本执行被组策略禁了，改用 Node 版：`oneclick/school-probe.js`，装 Node 后执行 `node school-probe.js`，输出一样。
 
+**Q：双击后 Windows 拦了「这个文件不常见/已被保护」？**
+
+右键文件 → 属性 → 勾选「解除锁定」→ 确定，再双击。
+
+**Q：浏览器把文件名改成了** `START-HERE(1).bat` **或加了个 .txt？**
+
+改回 `START-HERE.bat`（后缀必须是 `.bat`），否则会变成用记事本打开。
+
+**Q：跑完没看到报告文件？**
+
+报告生成在**那个 .bat 文件所在的文件夹**。如果你是从「下载」文件夹双击的，报告就在下载文件夹里。窗口最后一行也会打印完整路径。
 **Q：我电脑是 Mac / 手机？**
 
 Mac/Linux 用 `oneclick/school-probe.js`（Node）。手机不行——探测需要绑定本机网卡地址。
