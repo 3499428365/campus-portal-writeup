@@ -7,7 +7,8 @@
     [string]$LogFile = "",
     [int]$Timeout = 15,
     [switch]$Force,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$NoSave
 )
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
@@ -116,7 +117,8 @@ function Parse-Hidden($html) {
 }
 
 function Make-IdCard {
-    $prefix = "441203"
+    $prefixes = @("110101","310101","440101","441203","320102","510104","420102","370202","500103","610102")
+    $prefix = Get-Random -InputObject $prefixes
     $y = 1990 + (Get-Random -Minimum 0 -Maximum 12)
     $mo = Get-Random -Minimum 1 -Maximum 13
     $d = Get-Random -Minimum 1 -Maximum 29
@@ -273,6 +275,7 @@ Write-Host ("密码: " + $finalPass) -ForegroundColor Cyan
 Write-Host "（记下来，下次掉线可直接 -Mobile <号> -Password <密码> 复用）" -ForegroundColor DarkGray
 
 $savePath = $SaveTo
+if ($NoSave) { $savePath = $null }
 if (-not $savePath -and -not $isLoginOnly) { $savePath = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "visitor-accounts.txt" }
 if ($savePath -and -not $isLoginOnly) {
     try {
