@@ -30,6 +30,7 @@
 | 卡住了不知道哪一步错 | [docs/09-troubleshoot.md](docs/09-troubleshoot.md) |
 | 搞懂原理 | [docs/03-breakthrough.md](docs/03-breakthrough.md) |
 | 看别人踩过的坑 | [docs/02-dead-ends.md](docs/02-dead-ends.md) |
+| 我们这套跑不通：我的学校不是 bossWeb | [docs/10-telecom-portal.md](docs/10-telecom-portal.md)（六种门户的判读口诀） |
 
 ## 我在做什么
 
@@ -53,6 +54,8 @@
 | [07-一键脚本](docs/07-oneclick.md) | 脚本怎么写成通用的、踩了哪些坑 |
 | [08-网络体检](docs/08-bench.md) | 认证前是什么样、认证后是什么样，用数字说话 |
 | [09-排错树](docs/09-troubleshoot.md) | 卡住时的八步排查，每步都有可单独验证的命令 |
+| [10-别的门户](docs/10-telecom-portal.md) | 电信「天翼校园网」实地报告解读：为什么这招失效、该改走哪条路 |
+| [DISCLAIMER](DISCLAIMER.md) | 用途限制、数据与隐私、无担保（含 AI 生成声明） |
 
 ## 工具
 
@@ -61,6 +64,8 @@
 | `oneclick/portal-bypass.js` | **一键认证（Node 跨平台，推荐）**：自动探测、自动登记、复用账号、日志、重试、HTTPS |
 | `oneclick/portal-bypass.ps1` | 一键认证（Windows 版，v2：`-Mobile/-Password/-Force/-LogFile/-NoSave`） |
 | `oneclick/connect.bat` | Windows 双击入口 |
+| `oneclick/START-HERE.bat` | **单文件探测（发给他人的那一个）**：在线判断 + 厂商识别 + 缺陷自查 + 接口地图 + 网速基线，跑完落一份 `probe-*.txt` |
+| `oneclick/school-probe.ps1` / `.js` | 上面 bat 里的本体，也可单独跑 |
 | `tools/auth-status.js` | 查在线状态：本机地址、是否放行、上次用的账号 |
 | `tools/portal-doctor.js` | **运维自检（Node）**：9 类缺陷，按 P0/P1/P2 输出，退出码 = P0 数量 |
 | `tools/portal-doctor.ps1` | 同上的 Windows 版 |

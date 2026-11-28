@@ -8,7 +8,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 [Net.ServicePointManager]::DefaultConnectionLimit = 8
 
 $script:Errors = New-Object System.Collections.ArrayList
-$script:Version = "1.0.0"
+$script:Version = "1.1.0"
 $DQ = [string][char]34
 $SQ = [string][char]39
 $Q = "[" + $DQ + $SQ + "]"
@@ -114,6 +114,7 @@ function Get-Vendor($text, $server) {
     @("cisco", "Cisco / Meraki", "cisco|meraki"),
     @("aruba", "Aruba ClearPass", "aruba|clearpass"),
     @("pfsense", "pfSense captive portal", "pfsense|captiveportal"),
+    @("telecom", "中国电信 天翼校园网（enet.10000.gd.cn）", "enet\.10000|天翼校园网|天翼|qs/index\.jsp|netengine|e\.189\.cn|10000\.gd\.cn"),
     @("gateway", "通用网关认证页", "portal|captive|认证")
   )
   foreach ($r in $rules) {
@@ -250,6 +251,39 @@ if (($forms.Count -eq 0) -and $cands.Count) {
 }
 Say ""
 Say ""
+Say "[3.5/5] 深挖页面脚本与接口（只发 GET）"
+$endpoints = New-Object System.Collections.ArrayList
+$epres = New-Object System.Collections.ArrayList
+$scriptText = ""
+$base0 = ""
+if ($portalUrl) { $m0 = [regex]::Match($portalUrl, "^(https?://[^/]+)"); $base0 = $m0.Value }
+$srcs = @()
+if ($page) {
+  $patS = "(?i)<script[^>]+src\s*=\s*" + $Q + "(" + $NQ + "+)" + $Q
+  foreach ($m in [regex]::Matches($page.body, $patS)) { $srcs += $m.Groups[1].Value }
+}
+foreach ($s in ($srcs | Select-Object -First 6)) {
+  $u = $s
+  if ($u -notmatch "^https?://") { $u = $base0 + "/" + $u.TrimStart("/") }
+  if ($base0 -and ($u -notmatch ("^" + [regex]::Escape($base0)))) { continue }
+  $jr = Get-Web $u
+  if (-not $jr.error) { $scriptText = $scriptText + " " + $jr.body; Say ("  JS " + $s + "  " + $jr.bytes + "B") }
+}
+$scan = ""
+if ($page) { $scan = $page.body }
+$scan = $scan + " " + $scriptText
+$patEp = "[" + $DQ + $SQ + "](/[A-Za-z0-9_\-/.]+\.(?:jsp|do|action|json))[" + $DQ + $SQ + "]"
+foreach ($m in [regex]::Matches($scan, $patEp)) { [void]$endpoints.Add($m.Groups[1].Value) }
+$endpoints = @($endpoints | Select-Object -Unique)
+Say ("  发现接口 " + $endpoints.Count + " 个")
+foreach ($e in ($endpoints | Select-Object -First 12)) {
+  if (-not $base0) { break }
+  $er = Get-Web ($base0 + $e)
+  [void]$epres.Add([ordered]@{ path = $e; status = $er.status; bytes = $er.bytes; error = $er.error })
+  if ($er.error) { Say ("  " + $e + ": " + $er.error) } else { Say ("  " + $e + ": HTTP " + $er.status + "  " + $er.bytes + "B") }
+}
+
+Say ""
 Say "[4/5] 缺陷自查与网速基线"
 $issues = New-Object System.Collections.ArrayList
 function AddIssue($sev, $id, $txt) { [void]$script:issues.Add([ordered]@{ sev = $sev; id = $id; txt = $txt }) }
@@ -357,6 +391,10 @@ W ""
 W "五、常见入口试探"
 if ($safe.Count) { foreach ($s in $safe) { if ($s.error) { W ("  " + $s.path + "  错误: " + $s.error) } else { W ("  " + $s.path + "  HTTP " + $s.status + "  " + $s.bytes + "B") } } } else { W "  （未执行）" }
 W ""
+W ""
+W "  接口地图（从页面与 JS 中提取，仅 GET）"
+if ($epres.Count) { foreach ($e in $epres) { if ($e.error) { W ("    " + $e.path + "  错误: " + $e.error) } else { W ("    " + $e.path + "  HTTP " + $e.status + "  " + $e.bytes + "B") } } } else { W "    未提取到" }
+
 W ""
 W "六、缺陷自查"
 if ($issues.Count) { foreach ($it in $issues) { W ("  [" + $it.sev + "] " + $it.id + "  " + $it.txt) } } else { W "  未发现明显缺陷（或页面信息不足以判断）" }

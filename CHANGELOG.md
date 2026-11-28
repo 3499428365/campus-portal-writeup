@@ -1,6 +1,10 @@
 # CHANGELOG
 
-变更记录
+## [0.5.0] - 2026-11-28
+
+- 新增 `docs/10-telecom-portal.md`：按外校实测报告解读电信「天翼校园网」类集中式 portal，给出与校内自建门户的区别表、现实可行路径排序、判读口诀。
+- `oneclick/school-probe.ps1` 升 1.1.0：VERSION 常量化、302 最多跟随 3 跳、表单解析失败时回退候选页、输入框无 name 时取 id、缺陷自查 P0/P1/P2（AUTH-01/02/03、VIS-01/02/03、UPL-01、INFO-01、TLS-01，其中 AUTH-01/02 需真实 password 输入框门控）、网速基线（DNS/首包/下载 Mbps）、新增 `[3.5/5]` 页面脚本深挖与接口地图。
+- `oneclick/START-HERE.bat` 重建并同步到 1.1.0。
 
 ## [0.4.2] - 2026-11-28
 
