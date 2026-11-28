@@ -1,0 +1,15 @@
+# 运行产物（含账号密码，绝不入库）
+visitor-accounts.txt
+*.log
+run.log
+bench-*.json
+
+# 依赖（本仓库坚持零依赖，仅作保险）
+node_modules/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
