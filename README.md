@@ -14,8 +14,9 @@
 |---|---|
 | 双击就能上网 | [oneclick/](oneclick/) → 双击 `connect.bat` |
 | 判断自己学校的 portal 是哪一套 | [tools/portal-doctor.ps1](tools/portal-doctor.ps1) |
-| 搞懂原理 | [docs/03-突破口.md](docs/03-突破口.md) |
-| 看别人踩过的坑 | [docs/02-死路清单.md](docs/02-死路清单.md) |
+| 认证前后对比网速 / 抓基线 | [tools/net-bench.js](tools/net-bench.js) · [docs/08-bench.md](docs/08-bench.md) |
+| 搞懂原理 | [docs/03-breakthrough.md](docs/03-breakthrough.md) |
+| 看别人踩过的坑 | [docs/02-dead-ends.md](docs/02-dead-ends.md) |
 
 ## 我在做什么
 
@@ -30,13 +31,25 @@
 
 | 章节 | 内容 |
 |---|---|
-| [01-起点](docs/01-起点.md) | 怎么判断是 portal 而不是网络坏了 |
-| [02-死路清单](docs/02-死路清单.md) | **九条我试过但不通的路**，含每条为什么死 |
-| [03-突破口](docs/03-突破口.md) | 访客登记：它为什么能过 |
-| [04-完整操作](docs/04-完整操作.md) | 从抓页面到 204 的每一步命令与输出 |
-| [05-代价与收尾](docs/05-代价与收尾.md) | 留了什么痕迹、怎么处理 |
-| [06-修复建议](docs/06-修复建议.md) | 如果你是运维，怎么把这条路堵上 |
+| [01-起点](docs/01-start.md) | 怎么判断是 portal 而不是网络坏了 |
+| [02-死路清单](docs/02-dead-ends.md) | **九条我试过但不通的路**，含每条为什么死 |
+| [03-突破口](docs/03-breakthrough.md) | 访客登记：它为什么能过 |
+| [04-完整操作](docs/04-walkthrough.md) | 从抓页面到 204 的每一步命令与输出 |
+| [05-代价与收尾](docs/05-cost.md) | 留了什么痕迹、怎么处理 |
+| [06-修复建议](docs/06-fixes.md) | 如果你是运维，怎么把这条路堵上 |
 | [07-一键脚本](docs/07-oneclick.md) | 脚本怎么写成通用的、踩了哪些坑 |
+| [08-网络体检](docs/08-bench.md) | 认证前是什么样、认证后是什么样，用数字说话 |
+
+## 工具
+
+| 文件 | 作用 |
+|---|---|
+| `oneclick/portal-bypass.ps1` | 一键认证（v2：支持复用账号、日志、重试、HTTPS portal） |
+| `oneclick/connect.bat` | 双击入口 |
+| `tools/net-bench.js` | 零依赖测速：portal 拦截 / DNS / TCP RTT / 下载 / IPv6，支持前后对比 |
+| `tools/portal-doctor.ps1` | 运维自检：8 条可验证缺陷，按 P0/P1 输出 |
+| `poc/auth-check.js` | 最小化验证：认证后是不是真的通了 |
+| `poc/visitor-register.js` | 最小化验证：访客登记接口是否真的免审核 |
 
 ## 最值钱的一章
 
@@ -47,11 +60,12 @@
 - 你的学校跑不通 → 用 [Bug 模板](.github/ISSUE_TEMPLATE/bug_report.md)
 - 你的学校是另一套 portal → 用 [适配模板](.github/ISSUE_TEMPLATE/portal_info.md)
 - 贴日志前务必脱敏：校内 IP、MAC、portal 地址、手机号。
+- 代码规范与提交方式见 [CONTRIBUTING.md](CONTRIBUTING.md)，改动记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 免责
 
 只用于安全研究与自查。**别在别人的网络里试**，也别拿它干会被追溯的事。
-痕迹评估见 [05-代价与收尾](docs/05-代价与收尾.md)。
+痕迹评估见 [05-代价与收尾](docs/05-cost.md)。
 
 ## License
 
