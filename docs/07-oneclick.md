@@ -94,6 +94,27 @@
 | `tools/net-bench.js` | 认证前后各跑一次，用数字对比。见 [08-bench.md](08-bench.md) |
 | `tools/portal-doctor.ps1` | 你是运维，想知道这套系统坏在哪 |
 
+## Node 跨平台版（推荐）
+
+PowerShell 版有两个绕不过去的坑：执行策略可能被组策略锁死；macOS/Linux 没有 PowerShell。所以有了 `oneclick/portal-bypass.js`：
+
+    node oneclick/portal-bypass.js                        # 全自动
+    node oneclick/portal-bypass.js --dry-run              # 只看解析，不提交
+    node oneclick/portal-bypass.js --mobile 139... --password Aa...   # 复用账号
+    node oneclick/portal-bypass.js --force                # 已在线也重认
+    node oneclick/portal-bypass.js --log run.log --save accounts.txt
+
+和 PowerShell 版行为一致，只是把参数从 `-Xxx` 换成 `--xxx`，并且**多了一个缓存**：认证成功后会把认证地址写到 `oneclick/portal-cache.txt`，`tools/auth-status.js` 靠它查状态。这个文件已被 .gitignore 忽略（里面是校内地址）。
+
+两个版本怎么选：
+
+| 情况 | 用哪个 |
+|---|---|
+| Windows，执行策略正常 | 都行，双击 `connect.bat` 最省事 |
+| Windows，报"禁止运行脚本" | Node 版 |
+| macOS / Linux | Node 版 |
+| 要 IDE 里调试 | Node 版（PowerShell 在沙箱里常被降权） |
+
 ## 已知边界
 
 - **只对"访客登记免审核"这一种缺陷有效**。如果学校审核是真的，这条路直接死。
