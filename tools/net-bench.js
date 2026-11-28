@@ -24,6 +24,15 @@ const DOWN_SEC = Number(arg('seconds', 5));
 const SAVE = arg('save', null);
 const COMPARE = arg('compare', null);
 const JSON_ONLY = has('json');
+const PORTAL = arg('portal', null);   // 例：--portal 10.0.0.2:8080 （校内认证服务器，用于测内网 RTT）
+const SOURCE = arg('source', null);   // 下载源：aliyun | tuna | ustc
+
+const MIRRORS = {
+  aliyun: 'http://mirrors.aliyun.com/ubuntu/ls-lR.gz',
+  tuna: 'http://mirrors.tuna.tsinghua.edu.cn/ubuntu/ls-lR.gz',
+  ustc: 'http://mirrors.ustc.edu.cn/ubuntu/ls-lR.gz',
+};
+const DL_URLS = SOURCE ? [MIRRORS[SOURCE] || SOURCE] : [MIRRORS.aliyun, MIRRORS.tuna, MIRRORS.ustc];
 
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const round = (n, p = 0) => (n === null || n === undefined ? null : Number(n.toFixed(p)));
@@ -143,15 +152,27 @@ function table(rows) {
 
   // 3. TCP 握手 RTT
   const tcpRows = [];
-  for (const [host, port] of [['www.baidu.com', 443], ['www.qq.com', 443], ['www.taobao.com', 443], ['172.18.1.2', 8888]]) {
+  const tcpTargets = [['www.baidu.com', 443], ['www.qq.com', 443], ['www.taobao.com', 443]];
+  if (PORTAL) {
+    const m = /^(.+?)(?::(\d+))?$/.exec(PORTAL);
+    if (m) tcpTargets.push([m[1], Number(m[2] || 80)]);
+  }
+  for (const [host, port] of tcpTargets) {
     tcpRows.push({ target: host + ':' + port, ms: await tcpPing(host, port) });
   }
   const okTcp = tcpRows.filter(x => x.ms);
   R.tcp = { rows: tcpRows, avg: okTcp.length ? round(okTcp.reduce((a, b) => a + b.ms, 0) / okTcp.length, 1) : null };
 
   // 4. 下载吞吐
-  const dl = await download('http://mirrors.aliyun.com/ubuntu/ls-lR.gz', DOWN_SEC);
+  let dl = null;
+  const tried = [];
+  for (const url of DL_URLS) {
+    dl = await download(url, DOWN_SEC);
+    tried.push({ url, mbps: dl.mbps, reason: dl.reason });
+    if (dl.mbps && dl.mbps > 0.2) break;
+  }
   R.download = dl;
+  R.downloadSources = tried.map((t) => t.url);
 
   // 5. IPv6
   R.ipv6 = { tcp53: await ipv6Check() };
