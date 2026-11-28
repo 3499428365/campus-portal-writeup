@@ -1,8 +1,12 @@
-# 我如何在一台没交费的笔记本上连上了校园网（内容都是由AI生成）
+# 我如何在一台没交费的笔记本上连上了校园网
 
 > 一份完整的行动记录：从"连上 WiFi 但上不了网"，到九条死路，到最后一击，到成功那一刻的 204。
 > 已脱敏：不写校名、不写地址、不写设备标识、不写凭据。所有 IP 用占位符。
 
+> **只想用，不想看文档？** 下载一个文件双击就行：[`oneclick/START-HERE.bat`](oneclick/START-HERE.bat)
+> （Windows，零安装、只读探测，跑完自动生成报告）
+> **给别的学校的朋友**：把这一个文件发过去，双击 → 出 `probe-*.txt` → 他把报告发回来即可。
+> 三步走图解放这儿 → [GET-STARTED.md](GET-STARTED.md)
 ## 一句话结论
 
 校园网的认证体系把"你是谁"这件事，交给了**你自己填的那张表**。
@@ -13,6 +17,7 @@
 | 你要什么 | 看这里 |
 |---|---|
 | 双击就能上网 | [oneclick/](oneclick/) → `connect.bat`（Windows） |
+| 我是路人 / 我要发给朋友试他学校 | [GET-STARTED.md](GET-STARTED.md) → [oneclick/START-HERE.bat](oneclick/START-HERE.bat)（单文件，探测+出报告） |
 | 没有 PowerShell 或执行策略被锁 | [oneclick/portal-bypass.js](oneclick/portal-bypass.js) → `node oneclick/portal-bypass.js` |
 | 我现在到底在线没 | [tools/auth-status.js](tools/auth-status.js) → `node tools/auth-status.js` |
 | 判断自己学校的 portal 是哪一套 / 有哪些缺陷 | [tools/portal-doctor.js](tools/portal-doctor.js)（Node）· [tools/portal-doctor.ps1](tools/portal-doctor.ps1)（Windows） |
@@ -76,7 +81,6 @@
 
 只用于安全研究与自查。**别在别人的网络里试**，也别拿它干会被追溯的事。
 痕迹评估见 [05-代价与收尾](docs/05-cost.md)。
-本人纯小白什么都不懂全靠ai
 
 ## License
 

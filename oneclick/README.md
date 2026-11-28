@@ -27,3 +27,16 @@
 - 需要 PowerShell 5.1（Windows 10/11 自带）。
 - 如果机器上同时插着网线（自带流量），脚本会把请求**绑定到无线网卡的源地址**，否则请求会走网线，永远看不到认证页。
 - 部分学校会记录登记来源的 IP/MAC，见 [../docs/05-cost.md](../docs/05-cost.md)。
+
+## START-HERE.bat — 单文件、自解压、给别人用
+
+把 `START-HERE.bat` 一个文件发给任何人，双击即可。它把 PowerShell 脚本嵌在自己体内，
+运行时解压到 `%TEMP%`（失败则落到脚本同目录），跑完自动删除。
+
+参数会原样透传，例如指定入口或延长超时：
+
+```
+START-HERE.bat -Portal http://172.18.1.2:8888/ -Timeout 5000
+```
+
+输出：同目录下 `probe-YYYYMMDD-HHMMSS.txt`（UTF-8，已脱敏）+ 同名 `.json`。
