@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env
+# 任何真实抓取物、凭据、截图都不入库
+portal-auth.html
+visitor.html
+visitor-accounts.txt
+captcha*
