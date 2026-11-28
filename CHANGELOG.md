@@ -1,4 +1,11 @@
-# 变更记录
+# CHANGELOG
+
+变更记录
+
+## [0.4.1] - 2026-11-28
+
+- 仓库维护：同步改为 Git Data API 单次提交，不再一个文件触发一次 CI。
+- 修正 docs/07 里指向已重命名章节的坏链接。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
