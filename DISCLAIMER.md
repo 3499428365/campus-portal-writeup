@@ -1,6 +1,6 @@
 # 免责声明与 AI 生成声明
 
-本仓库（campus-portal-writeup）的全部内容在**公开之前**请你先读完这一页。
+本仓库（zhaoqing-aviation-college-campus-net，广东肇庆航空职业学院校园网实测项目）的全部内容在**公开之前**请你先读完这一页。
 
 ## 一、AI 生成声明
 

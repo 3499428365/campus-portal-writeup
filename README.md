@@ -1,5 +1,8 @@
 # 广东肇庆航空职业学院 · 校园网认证绕过（实测记录）
 
+> Guangdong Zhaoqing Aviation Vocational College (ZQAVC) · campus WiFi captive-portal bypass
+> 关键词：肇庆航院 / 肇庆航空 / ZQAVC / WIFI-5G / bossWeb / 4Q_Bras / 校园网认证
+
 > 本校专属：把这所学校宿舍 WiFi（`WIFI-5G`）的认证体系拆开、跑通、写成能双击用的工具。
 > 从"连上 WiFi 但上不了网"，到九条死路，到最后一击，到 `generate_204` 返回 204 的全过程。
 >

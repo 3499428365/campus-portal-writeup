@@ -13,7 +13,7 @@
 打开这个链接，点页面右上角的「Download raw file」（下载原始文件）：
 
 ```
-https://github.com/3499428365/campus-portal-writeup/raw/main/oneclick/START-HERE.bat
+https://github.com/3499428365/zhaoqing-aviation-college-campus-net/raw/main/oneclick/START-HERE.bat
 ```
 
 下载下来只有一个文件：`START-HERE.bat`（约 16 KB）。别的都不用管。
