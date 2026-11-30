@@ -28,6 +28,20 @@
 > （Windows，零安装、只读探测，跑完自动生成报告）
 > **给别的学校的朋友**：把这一个文件发过去，双击 → 出 `probe-*.txt` → 他把报告发回来即可。
 > 三步走图解放这儿 → [GET-STARTED.md](GET-STARTED.md)
+## 不想麻烦？直接下载，双击就完事
+
+不用看文档、不用装任何东西（Windows 自带 PowerShell 5.1 就够）：
+
+| 我要 | 直接下这个文件 | 双击之后 |
+|---|---|---|
+| **连上网** | [**zqavc.bat**](https://raw.githubusercontent.com/3499428365/zhaoqing-aviation-college-campus-net/main/oneclick/zqavc.bat)（约 4 KB） | 自动认证，打印账号密码，看到 `[+] 出口已连通 (204)` 就通了 |
+| **看看网络怎么样** | [**net-check.bat**](https://raw.githubusercontent.com/3499428365/zhaoqing-aviation-college-campus-net/main/oneclick/net-check.bat)（约 19 KB，单文件自带全部代码） | 出七节报告：本机信息 / 认证状态 / 延迟 / DNS / 测速 / 出口 / **限速检测** |
+
+下载方式：点开链接 → 右上角 `Raw` / 下载按钮 → 存到桌面 → 双击。
+
+> 两个文件都是**单文件自解压**（`certutil` 把内嵌脚本解到 `%TEMP%` 再跑，跑完自己删掉），不需要配套文件、不写注册表、不装驱动。
+> 认证书包里已经预设本校门户 `172.18.1.2:8888` + `4Q_Bras` + `vlan 1008`，换学校的朋友请走 [GET-STARTED.md](GET-STARTED.md)。
+
 ## 一句话结论
 
 校园网的认证体系把"你是谁"这件事，交给了**你自己填的那张表**。
