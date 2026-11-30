@@ -34,10 +34,11 @@
 
 | 我要 | 直接下这个文件 | 双击之后 |
 |---|---|---|
-| **连上网** | [**zqavc.bat**](https://raw.githubusercontent.com/3499428365/zhaoqing-aviation-college-campus-net/main/oneclick/zqavc.bat)（约 4 KB） | 自动认证，打印账号密码，看到 `[+] 出口已连通 (204)` 就通了 |
-| **看看网络怎么样** | [**net-check.bat**](https://raw.githubusercontent.com/3499428365/zhaoqing-aviation-college-campus-net/main/oneclick/net-check.bat)（约 19 KB，单文件自带全部代码） | 出七节报告：本机信息 / 认证状态 / 延迟 / DNS / 测速 / 出口 / **限速检测** |
+| **连上网** | [**zqavc.bat**](https://github.com/3499428365/zhaoqing-aviation-college-campus-net/releases/download/v0.5.2/zqavc.bat)（22 KB，单文件自带全部代码） | 自动认证，打印账号密码，看到 `[+] 出口已连通 (204)` 就通了 |
+| **看看网络怎么样** | [**net-check.bat**](https://github.com/3499428365/zhaoqing-aviation-college-campus-net/releases/download/v0.5.2/net-check.bat)（约 19 KB，单文件自带全部代码） | 出七节报告：本机信息 / 认证状态 / 延迟 / DNS / 测速 / 出口 / **限速检测** |
 
-下载方式：点开链接 → 右上角 `Raw` / 下载按钮 → 存到桌面 → 双击。
+下载方式：**点一下链接就直接存进「下载」文件夹**（Release 附件，浏览器不会把脚本当网页打开）。
+也可以从 [Releases 页面](https://github.com/3499428365/zhaoqing-aviation-college-campus-net/releases) 手动挑文件。
 
 > 两个文件都是**单文件自解压**（`certutil` 把内嵌脚本解到 `%TEMP%` 再跑，跑完自己删掉），不需要配套文件、不写注册表、不装驱动。
 > 认证书包里已经预设本校门户 `172.18.1.2:8888` + `4Q_Bras` + `vlan 1008`，换学校的朋友请走 [GET-STARTED.md](GET-STARTED.md)。
