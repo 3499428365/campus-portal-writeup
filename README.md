@@ -1,7 +1,20 @@
-# 我如何在一台没交费的笔记本上连上了校园网
+# 广东肇庆航空职业学院 · 校园网认证绕过（实测记录）
 
-> 一份完整的行动记录：从"连上 WiFi 但上不了网"，到九条死路，到最后一击，到成功那一刻的 204。
-> 已脱敏：不写校名、不写地址、不写设备标识、不写凭据。所有 IP 用占位符。
+> 本校专属：把这所学校宿舍 WiFi（`WIFI-5G`）的认证体系拆开、跑通、写成能双击用的工具。
+> 从"连上 WiFi 但上不了网"，到九条死路，到最后一击，到 `generate_204` 返回 204 的全过程。
+>
+> **只对广东肇庆航空职业学院这套 `bossWeb` 门户有效**。别的学校是另一套系统，先看 [docs/10-telecom-portal.md](docs/10-telecom-portal.md) 判断。
+
+## 本校速查
+
+| 项 | 值 |
+|---|---|
+| WiFi | `WIFI-5G`（开放，无加密） |
+| 认证门户 | `http://172.18.1.2:8888`（`bossWebV1.0.1`） |
+| BRAS | `172.18.1.40`（`axe_bras/1.0`） |
+| 认证页常量 | `wlanacip=172.18.1.40` · `wlanacname=4Q_Bras` · `vlan=1008` |
+| 一键上网 | 双击 `oneclick/zqavc.bat` |
+| 详细校情 | [docs/11-zqavc.md](docs/11-zqavc.md) |
 
 > **⚠️ 本仓库内容由 AI 辅助生成。**
 > 文档与脚本是 AI 生成的初稿，再经本机实测校订；实测数据真实，但 AI 撰写的解释、定级、建议可能有错，
@@ -21,7 +34,8 @@
 
 | 你要什么 | 看这里 |
 |---|---|
-| 双击就能上网 | [oneclick/](oneclick/) → `connect.bat`（Windows） |
+| **本校宿舍上网（双击）** | [oneclick/zqavc.bat](oneclick/zqavc.bat) — 预设了 `172.18.1.2:8888` + `4Q_Bras` + `vlan 1008` |
+| 双击就能上网（通用） | [oneclick/](oneclick/) → `connect.bat`（Windows） |
 | 我是路人 / 我要发给朋友试他学校 | [GET-STARTED.md](GET-STARTED.md) → [oneclick/START-HERE.bat](oneclick/START-HERE.bat)（单文件：在线判断 + 厂商识别 + 缺陷自查 + 网速基线，一份报告全出） |
 | 没有 PowerShell 或执行策略被锁 | [oneclick/portal-bypass.js](oneclick/portal-bypass.js) → `node oneclick/portal-bypass.js` |
 | 我现在到底在线没 | 用 START-HERE.bat（报告第三节）· 或 [tools/auth-status.js](tools/auth-status.js) → `node tools/auth-status.js` |
@@ -55,6 +69,7 @@
 | [08-网络体检](docs/08-bench.md) | 认证前是什么样、认证后是什么样，用数字说话 |
 | [09-排错树](docs/09-troubleshoot.md) | 卡住时的八步排查，每步都有可单独验证的命令 |
 | [10-别的门户](docs/10-telecom-portal.md) | 电信「天翼校园网」实地报告解读：为什么这招失效、该改走哪条路 |
+| [11-本校档案](docs/11-zqavc.md) | **广东肇庆航空职业学院**的全部常量、实测数据、同学使用步骤 |
 | [DISCLAIMER](DISCLAIMER.md) | 用途限制、数据与隐私、无担保（含 AI 生成声明） |
 
 ## 工具

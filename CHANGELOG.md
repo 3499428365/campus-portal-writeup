@@ -6,6 +6,14 @@
 - `oneclick/school-probe.ps1` 升 1.1.0：VERSION 常量化、302 最多跟随 3 跳、表单解析失败时回退候选页、输入框无 name 时取 id、缺陷自查 P0/P1/P2（AUTH-01/02/03、VIS-01/02/03、UPL-01、INFO-01、TLS-01，其中 AUTH-01/02 需真实 password 输入框门控）、网速基线（DNS/首包/下载 Mbps）、新增 `[3.5/5]` 页面脚本深挖与接口地图。
 - `oneclick/START-HERE.bat` 重建并同步到 1.1.0。
 
+## [0.5.0] - 2026-11-30
+
+### 变更（结构性）
+- **项目转为学校专属**：广东肇庆航空职业学院（肇庆航院）。
+- README 标题、速查表、路线图改为本校口径，新增 `docs/11-zqavc.md` 校情档案（SSID / IP 段 / 门户 / BRAS / 认证常量 / 实测数据 / 同学使用步骤）。
+- 新增 `oneclick/zqavc.bat`：双击即用，预设 `wlanacip=172.18.1.40 & wlanacname=4Q_Bras & vlan=1008`，自动补上本机 `wlanuserip` 与 `mac`。
+- `oneclick/portal-bypass.ps1` 新增 `-FallbackPortal`：探测不到 302 时用预设门户补齐参数；新增 `Get-MacForIp` 按 IP 反查网卡 MAC。
+
 ## [0.4.2] - 2026-11-28
 
 ### 新增

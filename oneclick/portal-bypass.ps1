@@ -5,6 +5,7 @@
     [string]$Password = "",
     [string]$SaveTo = "",
     [string]$LogFile = "",
+    [string]$FallbackPortal = "",
     [int]$Timeout = 15,
     [switch]$Force,
     [switch]$DryRun,
@@ -28,17 +29,39 @@ $script:localIpObj = $null
 
 function Find-Wlan {
     $cands = @()
-    foreach ($a in (Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "IPEnabled=TRUE")) {
-        $v4 = @($a.IPAddress | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' })
-        if ($v4.Count -eq 0) { continue }
-        $na = Get-CimInstance Win32_NetworkAdapter -Filter ("Index=" + $a.InterfaceIndex) -ErrorAction SilentlyContinue
-        $name = ""
-        if ($na) { $name = "" + $na.NetConnectionID + " " + $na.Name }
-        $score = 0
-        if ($name -match 'WLAN|Wi-?Fi|Wireless|无线') { $score += 10 }
-        if ($v4[0] -like '169.254.*') { $score -= 20 }
-        if ($a.DefaultIPGateway -and $a.DefaultIPGateway.Count -gt 0) { $score += 2 }
-        $cands += [pscustomobject]@{ Ip=$v4[0]; Mac=$a.MACAddress; Name=$name.Trim(); Score=$score }
+    try {
+        foreach ($a in (Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "IPEnabled=TRUE" -ErrorAction Stop)) {
+            $v4 = @($a.IPAddress | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' })
+            if ($v4.Count -eq 0) { continue }
+            $na = Get-CimInstance Win32_NetworkAdapter -Filter ("Index=" + $a.InterfaceIndex) -ErrorAction SilentlyContinue
+            $name = ""
+            if ($na) { $name = "" + $na.NetConnectionID + " " + $na.Name }
+            $score = 0
+            if ($name -match 'WLAN|Wi-?Fi|Wireless|无线') { $score += 10 }
+            if ($v4[0] -like '169.254.*') { $score -= 20 }
+            if ($a.DefaultIPGateway -and $a.DefaultIPGateway.Count -gt 0) { $score += 2 }
+            $cands += [pscustomobject]@{ Ip=$v4[0]; Mac=$a.MACAddress; Name=$name.Trim(); Score=$score }
+        }
+    } catch { }
+    if ($cands.Count -eq 0) {
+        $cur = $null; $list = @()
+        foreach ($l in @(& ipconfig /all 2>$null)) {
+            if ($l -match '^\S.*adapter\s+(.+):\s*$') {
+                $cur = [pscustomobject]@{ Name = $matches[1].Trim(); Ip = ''; Mac = ''; Gw = $false }
+                $list += $cur; continue
+            }
+            if (-not $cur) { continue }
+            if ($l -match 'Physical Address[^:]*:\s*([0-9A-Fa-f-]{17})') { $cur.Mac = $matches[1] }
+            elseif ($l -match 'IPv4[^:]*:\s*(\d+\.\d+\.\d+\.\d+)') { if (-not $cur.Ip) { $cur.Ip = $matches[1] } }
+            elseif ($l -match 'Default Gateway[^:]*:\s*\d+\.\d+\.\d+\.\d+') { $cur.Gw = $true }
+        }
+        foreach ($x in @($list | Where-Object { $_.Ip -and $_.Mac })) {
+            $score = 0
+            if ($x.Name -match 'WLAN|Wi-?Fi|Wireless|无线') { $score += 10 }
+            if ($x.Ip -like '169.254.*') { $score -= 20 }
+            if ($x.Gw) { $score += 2 }
+            $cands += [pscustomobject]@{ Ip=$x.Ip; Mac=($x.Mac -replace '-', ':'); Name=$x.Name; Score=$score }
+        }
     }
     if ($cands.Count -eq 0) { return $null }
     return ($cands | Sort-Object Score -Descending | Select-Object -First 1)
@@ -83,6 +106,29 @@ function Req($url,$method,$body,$ctype) {
 }
 
 function Discover-Portal {
+    # 第一优先：不走 DNS，直接用 IP 打网关/门户，DNS 被墙时也不会卡死
+    $ipProbes = @()
+    $gw = ''
+    try { $gw = (Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4DefaultGateway.NextHop } catch {}
+    if (-not $gw -and $script:gwGuess) { $gw = $script:gwGuess }
+    $ipProbes += 'http://172.18.1.40/'
+    if ($gw) { $ipProbes += ('http://' + $gw + '/') }
+    $ipProbes += 'http://172.18.255.253/'
+    $script:timeoutSaved = $script:timeout
+    if ($script:timeout -gt 5) { $script:timeout = 5 }
+    foreach ($p in $ipProbes) {
+        try { $r = Req $p "GET" $null $null } catch { continue }
+        Note ("ip-probe " + $p + " -> " + $r.Code + " " + $r.Location)
+        if ($r.Code -eq 204) { return [pscustomobject]@{ Already=$true; Url=$null } }
+        if ($r.Location -and $r.Location -match 'webauth\.do') { return [pscustomobject]@{ Already=$false; Url=[System.Uri]::new([Uri]$p, $r.Location).AbsoluteUri } }
+        if ($r.Body -match 'webauth\.do') {
+            $m = [regex]::Match($r.Body, '(https?://[^"'']*webauth\.do\?[^"'']*)')
+            if ($m.Success) { return [pscustomobject]@{ Already=$false; Url=$m.Groups[1].Value } }
+        }
+        if ($r.Code -eq 200 -and $r.Body.Length -lt 400 -and $r.Body -notmatch 'webauth') { return [pscustomobject]@{ Already=$true; Url=$null } }
+    }
+    if ($script:timeoutSaved) { $script:timeout = $script:timeoutSaved }
+    # 第二优先：常规 204 探针（依赖 DNS，DNS 挂掉会慢，放后面）
     $probes = @(
         "http://connect.rom.miui.com/generate_204",
         "http://www.gstatic.com/generate_204",
@@ -180,6 +226,13 @@ if (-not $PortalUrl) {
     }
     if ($d.Already -eq $null) { Warn "三个探测地址都没给出明确结果，尝试用 302 地址继续" }
     $PortalUrl = $d.Url
+    if (-not $PortalUrl -and $FallbackPortal) {
+        if (-not $script:mac) { $script:mac = Get-MacForIp $LocalIp }
+        $sep = '?'
+        if ($FallbackPortal -match '\?') { $sep = '&' }
+        $PortalUrl = $FallbackPortal + $sep + 'wlanuserip=' + [uri]::EscapeDataString($LocalIp) + '&mac=' + [uri]::EscapeDataString([string]$script:mac)
+        Warn ("探测失败，改用本校预设门户地址补全: " + $PortalUrl)
+    }
     if (-not $PortalUrl) { Fail "没抓到认证跳转地址（可以手动指定 -PortalUrl）"; exit 1 }
 }
 Ok ("认证地址: " + $PortalUrl)
